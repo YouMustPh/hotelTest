@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SearchRequest {
+  id           String   @id @default(cuid())
+  destinationId String
+  checkIn      DateTime
+  checkOut     DateTime
+  occupancy    Json
+  nationality  String?
+  currency     String?
+  status       String
+  latencyMs    Int?
+  createdAt    DateTime @default(now())
+
+  results SearchResultsCache[]
+
+  @@map("search_requests")
+}
+
+model SearchResultsCache {
+  id              String        @id @default(cuid())
+  queryHash       String        @unique
+  requestId       String
+  payload         Json
+  expiresAt       DateTime
+  createdAt       DateTime      @default(now())
+  searchRequest   SearchRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("search_results_cache")
+}
+
+model HotelContentCache {
+  id        String   @id @default(cuid())
+  hotelId   String   @unique
+  payload   Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+  @@map("hotel_content_cache")
+}
+
+model SupplierHotelsMap {
+  id               String   @id @default(cuid())
+  supplierHotelId  String   @unique
+  internalHotelId  String?
+  createdAt        DateTime @default(now())
+
+  @@map("supplier_hotels_map")
+}
+
+model StaticHotel {
+  id          String   @id @default(cuid())
+  hotelId     String   @unique
+  hid         String?
+  name        String
+  regionId    String?
+  regionName  String?
+  countryCode String?
+  stars       Float?
+  payload     Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([hid])
+  @@index([name])
+  @@index([regionId])
+  @@index([regionName])
+  @@map("static_hotels")
+}
+
+model StaticRegion {
+  id          String   @id @default(cuid())
+  regionId    String   @unique
+  name        String
+  type        String?
+  parentId    String?
+  countryCode String?
+  payload     Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([name])
+  @@index([type])
+  @@index([parentId])
+  @@map("static_regions")
+}
+
+model StaticSyncState {
+  id              String   @id @default(cuid())
+  key             String   @unique
+  lastUpdate      String?
+  lastSyncedAt    DateTime?
+  lastStartedAt   DateTime?
+  lastStatus      String?
+  lastError       String?
+  recordsProcessed Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("static_sync_state")
+}
+
+model BookingPrebookSession {
+  id              String   @id @default(cuid())
+  sessionId       String   @unique
+  hotelId         String
+  partnerOrderId  String
+  prebookBookHash String
+  sourceBookHash  String?
+  userIp          String
+  language        String   @default("en")
+  requestPayload  Json
+  responsePayload Json
+  status          String   @default("prebooked")
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([hotelId])
+  @@index([partnerOrderId])
+  @@index([expiresAt])
+  @@map("booking_prebook_sessions")
+}

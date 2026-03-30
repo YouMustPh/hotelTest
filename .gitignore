@@ -1,0 +1,6 @@
+/testhotel-backend/node_modules
+/testhotel-frontend/node_modules
+
+/testhotel-backend/.env
+/testhotel-backend/dist
+/testhotel-frontend/dist
